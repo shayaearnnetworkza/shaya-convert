@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shaya File Converter - Free PDF, Image & QR Converter</title>
+<meta name="description" content="Free online converter by Shaya Earn Network. Convert JPG PNG WEBP, images to PDF, PDF to images, merge PDF, compress, resize and QR generator.">
+<meta name="theme-color" content="#07090f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png" type="image/png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<style>
+:root{--bg:#07090f;--panel:#10131d;--panel2:#141927;--line:#22283a;--text:#f5f7fb;--muted:#9aa3b5;--gold:#f5c518}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;line-height:1.6;padding-bottom:86px}
+a{color:var(--gold);text-decoration:none}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+.top{position:sticky;top:0;z-index:30;background:rgba(7,9,15,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top-in{height:64px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-weight:900;color:#fff;display:flex;align-items:center;gap:10px}
+.logo img{width:40px;height:40px;border-radius:12px}
+.logo span{color:var(--gold)}
+.logo small{display:block;font-size:9px;letter-spacing:2px;color:var(--muted)}
+.install{display:none;background:var(--gold);color:#111;border:0;padding:10px 16px;border-radius:99px;font-weight:900;cursor:pointer}
+.hero{padding:40px 0 6px;text-align:center;background:radial-gradient(600px 280px at 50% 0%,rgba(245,197,24,.14),transparent 65%)}
+.kicker{color:var(--gold);font-size:12px;font-weight:900;letter-spacing:2px}
+h1{font-size:40px;line-height:1.1;letter-spacing:-.8px;margin:10px 0}
+h1 span{color:var(--gold)}
+.mut{color:var(--muted)}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.tool{background:var(--panel);border:1px solid var(--line);color:#fff;border-radius:16px;padding:14px 8px;font-weight:800;font-size:13px;cursor:pointer}
+.tool.active{background:var(--gold);color:#111;border-color:var(--gold)}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:22px;padding:22px;margin-top:18px}
+.drop{border:2px dashed #39415c;border-radius:20px;padding:32px 18px;text-align:center;cursor:pointer}
+input[type=file]{display:none}
+#preview{max-width:100%;max-height:300px;border-radius:16px;margin-top:14px;display:none}
+label{font-size:13px;font-weight:800;display:block;margin-top:16px}
+select,textarea,input[type=text],input[type=number]{width:100%;margin-top:8px;padding:15px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:#fff;font-size:16px}
+textarea{min-height:130px}
+input[type=range]{width:100%;margin-top:8px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{display:block;width:100%;text-align:center;background:var(--gold);color:#111;border:0;padding:16px;border-radius:99px;font-weight:900;font-size:16px;margin-top:18px;cursor:pointer}
+.btn-dark{background:var(--panel2);color:#fff;border:1px solid var(--line)}
+.btn:disabled{opacity:.45}
+#status{text-align:center;color:var(--muted);font-size:14px;margin-top:12px;min-height:22px}
+#results a{display:block;background:var(--panel2);border:1px solid var(--line);color:#fff;padding:14px;border-radius:14px;margin-top:10px;font-weight:800;text-align:center}
+#results img{max-width:100%;border-radius:14px;margin-top:10px}
+.banner-box{text-align:center;min-height:250px;margin-top:18px}
+.bottom-nav{position:fixed;left:12px;right:12px;bottom:12px;z-index:40;background:rgba(16,19,29,.96);border:1px solid var(--line);border-radius:99px;display:grid;grid-template-columns:1fr 1fr 1fr;padding:8px;text-align:center}
+.bottom-nav a{color:var(--muted);font-size:12px;font-weight:800;padding:8px 4px;border-radius:99px}
+.bottom-nav a.active{background:var(--gold);color:#111}
+.hide{display:none!important}
+@media(max-width:600px){h1{font-size:32px}.tools{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+<a class="logo" href="https://shayaearnnetworkza.github.io/shaya-earn-network/"><img src="icon.png" alt="Shaya Convert"><div>SHAYA <span>CONVERT</span><small>BY SHAYA EARN NETWORK</small></div></a>
+<button class="install" id="installBtn">Install App</button>
+</div></header>
+
+<main class="wrap">
+<section class="hero">
+<div class="kicker">FREE • PRIVATE • NO UPLOAD</div>
+<h1>Convert files <span>in seconds</span></h1>
+<p class="mut">PDF, images and QR codes. Files are processed in your browser and are not uploaded to a server.</p>
+<div class="tools">
+<button class="tool active" data-tool="image">🖼️ Image Convert</button>
+<button class="tool" data-tool="imgpdf">📄 Images to PDF</button>
+<button class="tool" data-tool="pdfimg">🖼️ PDF to Images</button>
+<button class="tool" data-tool="merge">📚 Merge PDFs</button>
+<button class="tool" data-tool="textpdf">✍️ Text to PDF</button>
+<button class="tool" data-tool="qr">🔳 QR Generator</button>
+</div>
+</section>
+
+<section class="card">
+<div id="fileArea">
+<div class="drop" id="drop"><b id="dropTitle">Tap to choose image</b><p class="mut" id="dropSub">JPG • PNG • WEBP</p><img id="preview" alt="Preview"></div>
+<input type="file" id="file" accept="image/*">
+</div>
+
+<div id="imageOptions">
+<label>Convert to</label>
+<select id="format">
+<option value="image/png">PNG</option>
+<option value="image/jpeg">JPG</option>
+<option value="image/webp">WEBP</option>
+</select>
+<label>Effect</label>
+<select id="effect">
+<option value="none">Normal</option>
+<option value="gray">Grayscale</option>
+<option value="rotate">Rotate 90°</option>
+<option value="flip">Flip Horizontal</option>
+</select>
+<div class="row">
+<div><label>Width px, 0 = original</label><input type="number" id="width" value="0" min="0"></div>
+<div><label>Height px, 0 = original</label><input type="number" id="height" value="0" min="0"></div>
+</div>
+<label>Quality / Compress: <span id="qVal">90%</span></label>
+<input type="range" id="quality" min="10" max="100" value="90">
+</div>
+
+<div id="textArea" class="hide">
+<label>Your text</label>
+<textarea id="textInput" placeholder="Type or paste text here..."></textarea>
+</div>
+
+<div id="qrArea" class="hide">
+<label>QR text or link</label>
+<input type="text" id="qrInput" placeholder="https://t.me/ShayaWatchAllBot">
+</div>
+
+<button class="btn" id="convertBtn">Convert</button>
+<div id="status">Choose a tool and file to start.</div>
+<div id="results"></div>
+</section>
+
+<div class="banner-box"><div data-banner-id="6157574"></div></div>
+
+<section class="card">
+<h2>More from Shaya Earn Network</h2>
+<p class="mut">Watch ads, quiz, tasks and games. Earn TRX, USDT and XRP.</p>
+<a class="btn" href="https://t.me/ShayaWatchAllBot">Open ShayaWatchAll & Earn</a>
+<a class="btn btn-dark" href="https://shayaearnnetworkza.github.io/shaya-earn-network/">View All 11 Bots</a>
+</section>
+<p class="mut" style="text-align:center;margin-top:22px;font-size:13px">© 2026 Shaya Earn Network • South Africa</p>
+</main>
+
+<nav class="bottom-nav">
+<a href="https://shayaearnnetworkza.github.io/shaya-earn-network/">Home</a>
+<a class="active" href="index.html">Convert</a>
+<a href="https://t.me/ShayaWatchAllBot">Earn</a>
+</nav>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+let tool='image', files=[];
+const $=id=>document.getElementById(id);
+const toolConfig={
+ image:{title:'Tap to choose image',sub:'JPG • PNG • WEBP',accept:'image/*',multiple:false},
+ imgpdf:{title:'Tap to choose images',sub:'Select many images for one PDF',accept:'image/*',multiple:true},
+ pdfimg:{title:'Tap to choose PDF',sub:'Each page becomes PNG image',accept:'application/pdf',multiple:false},
+ merge:{title:'Tap to choose PDFs',sub:'Select many PDFs to merge into one',accept:'application/pdf',multiple:true}
+};
+document.querySelectorAll('.tool').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.tool').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active'); tool=btn.dataset.tool; files=[];
+ $('results').innerHTML=''; $('preview').style.display='none';
+ $('fileArea').classList.toggle('hide',tool==='textpdf'||tool==='qr');
+ $('imageOptions').classList.toggle('hide',tool!=='image');
+ $('textArea').classList.toggle('hide',tool!=='textpdf');
+ $('qrArea').classList.toggle('hide',tool!=='qr');
+ if(toolConfig[tool]){
+   $('dropTitle').innerText=toolConfig[tool].title;
+   $('dropSub').innerText=toolConfig[tool].sub;
+   $('file').accept=toolConfig[tool].accept;
+   $('file').multiple=toolConfig[tool].multiple;
+ }
+ $('status').innerText='Ready: '+btn.innerText;
+}));
+$('drop').addEventListener('click',()=>$('file').click());
+$('drop').addEventListener('dragover',e=>e.preventDefault());
+$('drop').addEventListener('drop',e=>{e.preventDefault();setFiles([...e.dataTransfer.files]);});
+$('file').addEventListener('change',()=>setFiles([...$('file').files]));
+$('quality').addEventListener('input',()=>$('qVal').innerText=$('quality').value+'%');
+function setFiles(list){
+ files=list; if(!files.length)return;
+ $('status').innerText=files.length+' file(s) ready: '+files.map(f=>f.name).join(', ');
+ if(files[0].type.startsWith('image/')){
+   $('preview').src=URL.createObjectURL(files[0]); $('preview').style.display='block';
+ }else $('preview').style.display='none';
+}
+function addDownload(blob,name,label){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob); a.download=name; a.innerText=label||('Download '+name);
+ $('results').appendChild(a);
+}
+async function imageToCanvas(file){
+ const url=URL.createObjectURL(file), img=new Image(); img.src=url; await img.decode();
+ let w=img.naturalWidth,h=img.naturalHeight;
+ if(tool==='image'){
+   const nw=parseInt($('width').value)||0, nh=parseInt($('height').value)||0;
+   if(nw&&nh){w=nw;h=nh;} else if(nw){h=Math.round(h*nw/w);w=nw;} else if(nh){w=Math.round(w*nh/h);h=nh;}
+ }
+ const rotate=tool==='image'&&$('effect').value==='rotate';
+ const canvas=document.createElement('canvas');
+ canvas.width=rotate?h:w; canvas.height=rotate?w:h;
+ const ctx=canvas.getContext('2d');
+ if($('format').value==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);}
+ if(tool==='image'&&$('effect').value==='gray')ctx.filter='grayscale(1)';
+ if(rotate){ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(Math.PI/2);ctx.drawImage(img,-w/2,-h/2,w,h);}
+ else if(tool==='image'&&$('effect').value==='flip'){ctx.translate(w,0);ctx.scale(-1,1);ctx.drawImage(img,0,0,w,h);}
+ else ctx.drawImage(img,0,0,w,h);
+ URL.revokeObjectURL(url); return canvas;
+}
+$('convertBtn').addEventListener('click',async()=>{
+ $('results').innerHTML=''; $('convertBtn').disabled=true; $('status').innerText='Converting...';
+ try{
+  if(tool==='image'){
+   if(!files[0])throw new Error('Choose image first');
+   const canvas=await imageToCanvas(files[0]);
+   const type=$('format').value;
+   const blob=await new Promise(r=>canvas.toBlob(r,type,$('quality').value/100));
+   addDownload(blob,'shaya-convert.'+type.split('/')[1].replace('jpeg','jpg'));
+  }
+  if(tool==='imgpdf'){
+   if(!files.length)throw new Error('Choose images first');
+   const pdf=await PDFLib.PDFDocument.create();
+   for(const file of files){
+     const canvas=await imageToCanvas(file);
+     const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
+     const embedded=await pdf.embedPng(new Uint8Array(await blob.arrayBuffer()));
+     const page=pdf.addPage([embedded.width,embedded.height]);
+     page.drawImage(embedded,{x:0,y:0,width:embedded.width,height:embedded.height});
+   }
+   addDownload(new Blob([await pdf.save()],{type:'application/pdf'}),'shaya-images.pdf');
+  }
+  if(tool==='pdfimg'){
+   if(!files[0])throw new Error('Choose PDF first');
+   const data=new Uint8Array(await files[0].arrayBuffer());
+   const pdf=await pdfjsLib.getDocument({data}).promise;
+   for(let i=1;i<=pdf.numPages;i++){
+     const page=await pdf.getPage(i), viewport=page.getViewport({scale:2});
+     const canvas=document.createElement('canvas'); canvas.width=viewport.width; canvas.height=viewport.height;
+     await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+     const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
+     addDownload(blob,'page-'+i+'.png','Download Page '+i+' PNG');
+   }
+  }
+  if(tool==='merge'){
+   if(files.length<2)throw new Error('Choose at least 2 PDFs');
+   const out=await PDFLib.PDFDocument.create();
+   for(const file of files){
+     const src=await PDFLib.PDFDocument.load(await file.arrayBuffer());
+     const pages=await out.copyPages(src,src.getPageIndices());
+     pages.forEach(p=>out.addPage(p));
+   }
+   addDownload(new Blob([await out.save()],{type:'application/pdf'}),'shaya-merged.pdf');
+  }
+  if(tool==='textpdf'){
+   const text=$('textInput').value.trim(); if(!text)throw new Error('Type text first');
+   const pdf=await PDFLib.PDFDocument.create();
+   const font=await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
+   let page=pdf.addPage([595,842]), y=800;
+   const lines=[];
+   text.split('\n').forEach(par=>{
+     let line='';
+     par.split(' ').forEach(word=>{
+       if(font.widthOfTextAtSize(line+' '+word,12)>500){lines.push(line);line=word;}else line=(line+' '+word).trim();
+     }); lines.push(line);
+   });
+   for(const line of lines){
+     if(y<50){page=pdf.addPage([595,842]);y=800;}
+     page.drawText(line.replace(/[^\x20-\x7E]/g,''),{x:48,y,size:12,font}); y-=18;
+   }
+   addDownload(new Blob([await pdf.save()],{type:'application/pdf'}),'shaya-text.pdf');
+  }
+  if(tool==='qr'){
+   const text=$('qrInput').value.trim(); if(!text)throw new Error('Type QR text or link first');
+   const url=await QRCode.toDataURL(text,{width:800,margin:2});
+   const img=document.createElement('img'); img.src=url; $('results').appendChild(img);
+   const blob=await (await fetch(url)).blob(); addDownload(blob,'shaya-qr.png','Download QR PNG');
+  }
+  $('status').innerText='Done. Download below.';
+ }catch(e){ $('status').innerText=e.message||'Conversion failed. Try smaller file.'; }
+ $('convertBtn').disabled=false;
+});
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBtn').style.display='block';});
+$('installBtn').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('installBtn').style.display='none';});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+
+<!-- ONCLICKA 477638 - PASTE EXACT SCRIPT FROM MAIN index.html HERE -->
+</body>
+</html>
